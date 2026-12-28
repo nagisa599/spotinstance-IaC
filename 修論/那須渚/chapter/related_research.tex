@@ -11,6 +11,10 @@ Linら\cite{Lin2022Survey}は，スポットインスタンスの可用性を向
 AWSは，スポットインスタンスの起動先を選ぶための指標としてSpot Placement Score（SPS）を提供している\cite{AWSSPS}．
 SPSは，指定したインスタンスタイプ，リージョン，必要容量の条件下でスポットリクエストが成立する見込みを1から10のスコアで示す指標であり，スコアが高いほど要求した容量を確保できる見込みが高い．
 SPSはリージョン単位またはアベイラビリティゾーン単位で取得できる．
+AWSは，SPSが要求容量，インスタンスタイプの構成，現在のスポットの利用傾向，リクエストの時刻に基づいて算出されると説明している\cite{AWSSPS}．
+しかし，各要素からスコアを求める算出方法の詳細は公開されていない\cite{Lee2022SpotLake}．
+すなわち，利用者にとってSPSは，入力と出力のみが分かり，算出の過程が分からないブラックボックスである．
+また，AWSはSPSを推奨値にすぎないものと位置づけており，容量の確保についても中断のリスクについても保証しないとしている\cite{AWSSPS}．
 
 Katayamaら\cite{Katayama2022}は，中断発生時のマイグレーション先として，SPSがより高いリージョンまたはアベイラビリティゾーンを選択する手法を提案した．
 中断通知を受けたインスタンスの移行先をSPSに基づいて決めることで，移行先での再起動の成功率を高められることを示している．
@@ -35,28 +39,11 @@ Leeら\cite{Lee2022SpotLake}は，SPS，スポット価格，中断率などを�
 \subsection{本研究の位置づけ}
 \label{subsec:position}
 
-表\ref{tab:related}に，関連研究と本研究の扱う範囲を整理する．
 本論文では，スポットインスタンスの信頼性を\textbf{起動のしやすさ}と\textbf{起動後の継続性}の2つの側面に分けて扱う．
 前者はリクエスト時点で容量を確保できるかであり，後者は起動したインスタンスがどれだけ長く中断されずに稼働し続けるかである．
-
-\begin{table}[htbp]
-  \centering
-  \caption{関連研究と本研究の扱う範囲}
-  \label{tab:related}
-  \small
-  \begin{tabular}{lccc} \hline
-    研究 & \begin{tabular}{c}起動のしやすさ\\・費用\end{tabular} & \begin{tabular}{c}起動後の\\継続性\end{tabular} & \begin{tabular}{c}実行条件の\\決定に用いる\end{tabular} \\ \hline
-    Katayamaら\cite{Katayama2022}（SPSによる移行先選択） & $\checkmark$ & --- & $\checkmark$ \\
-    Gargら\cite{Garg2025}（価格を考慮した入札） & $\checkmark$ & --- & $\checkmark$ \\
-    Kimら\cite{Kim2024SpotInterruption}（SPSと生存時間の分析） & $\checkmark$ & $\checkmark$ & --- \\
-    Leeら\cite{Lee2022SpotLake}（SpotLake） & $\checkmark$ & $\checkmark$ & --- \\
-    本研究 & $\checkmark$ & $\checkmark$ & $\checkmark$ \\ \hline
-  \end{tabular}
-\end{table}
-
-以上を整理すると，既存研究の課題と本研究の位置づけは次のとおりである．
+2つの側面から整理すると，既存研究の課題と本研究の位置づけは次のとおりである．
 \begin{enumerate}
-  \item SPSに基づく選択\cite{Katayama2022}は起動のしやすさを扱っており，起動したインスタンスが処理の完了まで稼働し続けられるかという起動後の継続性は扱っていない．
-  \item 中断挙動の観測\cite{Kim2024SpotInterruption,Lee2022SpotLake}は継続性の統計的性質を明らかにしているが，その結果を実行条件の決定に直接用いる枠組みは示していない．
-  \item 本研究は，プロバイダ固有の指標ではなく利用者自身が測定した起動と中断の記録を用い，それを実行条件の決定に直接用いる点で，既存研究と異なる．
+  \item SPSや価格に基づく手法\cite{Katayama2022,Garg2025}は起動のしやすさや費用を扱っており，起動したインスタンスが処理の完了まで稼働し続けられるかという起動後の継続性は扱っていない．
+  \item 中断挙動の観測\cite{Kim2024SpotInterruption,Lee2022SpotLake}は継続性の統計的性質を明らかにしているが，観測の結果を実行条件の決定に直接用いる枠組みは示していない．
+  \item 本研究は，プロバイダ固有の指標ではなく，利用者自身が測定した起動と中断の記録を実行条件の決定に直接用いる点で，既存研究と異なる．
 \end{enumerate}

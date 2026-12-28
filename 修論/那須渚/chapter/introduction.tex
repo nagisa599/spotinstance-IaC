@@ -17,16 +17,14 @@ Feitosaら\cite{Feitosa2024}は，Terraformで記述された公開リポジト�
 FinOpsは，エンジニアリング，財務，ビジネスの各チームが協働し，データに基づいて費用に関する意思決定を行う取り組みである\cite{Storment2023}．
 費用を一度だけ削減して終わるのではなく，費用の状況を把握し，改善し，その結果を再び確認するという過程を継続的に繰り返す点に特徴がある．
 
-図\ref{fig:finops}に，FinOpsの推進団体であるFinOps Foundationが示すFinOpsの3つの段階を示す．
-FinOpsは，Inform，Optimize，Operateの3つの段階を繰り返し回すことで実践される\cite{FinOpsFramework}．
+FinOpsの推進団体であるFinOps Foundationによれば，FinOpsは，Inform，Optimize，Operateの3つの段階を繰り返し回すことで実践される\cite{FinOpsFramework}．
+図\ref{fig:finops}に，FinOps Foundationが示す3つの段階の循環を示す．
 各段階の内容は次のとおりである．
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.18\linewidth]{figure/finops_inform.pdf}\hspace{0.08\linewidth}
-  \includegraphics[width=0.18\linewidth]{figure/finops_optimize.pdf}\hspace{0.08\linewidth}
-  \includegraphics[width=0.18\linewidth]{figure/finops_operate.pdf}
-  \caption{FinOpsの3つの段階\cite{FinOpsFramework}}
+  \includegraphics[width=0.32\linewidth]{figure/finops_phases.png}
+  \caption{FinOpsの3つの段階（文献\cite{FinOpsPoster}より抜粋）}
   \label{fig:finops}
 \end{figure}
 
@@ -47,9 +45,8 @@ FinOpsは，Inform，Optimize，Operateの3つの段階を繰り返し回すこ�
 Nawrockiらの手法は，Informの段階で得たデータを用いてOptimizeの段階の料金の最適化を行う例といえる．
 利用者が自ら測定したデータに基づいて判断するという考え方は，本研究の立場とも共通する．
 
-\subsubsection{スポットインスタンス}
-クラウドの費用を削減する代表的な手段の一つに，スポットインスタンスがある\cite{AWSSpot}．
-スポットインスタンスは，クラウドプロバイダが提供する\textbf{購入モデル}の一つである．
+\subsubsection{購入モデル}
+FinOpsのOptimizeの段階における料金の最適化の手段の一つに，\textbf{購入モデル}の選択がある\cite{FinOpsRateOpt}．
 購入モデルとは，計算資源を利用する際の料金の支払い方や契約の条件の違いであり，同じインスタンスタイプであっても，どの購入モデルで利用するかによって料金が大きく異なる．
 本論文で対象とするAmazon Web Services（AWS）の仮想マシンサービスであるAmazon EC2では，代表的な購入モデルとして，オンデマンドインスタンス，リザーブドインスタンス，スポットインスタンスの3つがある．
 表\ref{tab:purchase}に，それぞれの特徴を示す．
@@ -70,22 +67,18 @@ Nawrockiらの手法は，Informの段階で得たデータを用いてOptimize�
 \end{table}
 
 オンデマンドインスタンスは，期間の契約なしに，使用した時間に応じて料金を支払う基本の購入モデルである．
-リザーブドインスタンスは，1年または3年の利用を約束することで，オンデマンドインスタンスと比べて最大72\%の割引を受けられる\cite{AWSRI}．
-ただし，契約期間中は使用の有無にかかわらず料金が発生する．
-スポットインスタンスは，クラウドプロバイダが保有する余剰の計算資源を低価格で提供する購入モデルであり，期間の契約なしに，オンデマンドインスタンスと比べて最大約90\%の割引価格で利用できる\cite{AWSSpot}．
-その価格は，余剰容量の需要と供給の長期的な傾向に応じて緩やかに変動する\cite{AWSSpotPricing}．
+リザーブドインスタンスは，1年または3年の利用を約束することで最大72\%の割引を受けられるが，契約期間中は使用の有無にかかわらず料金が発生する\cite{AWSRI}．
 
-購入モデルの選択は，FinOpsのOptimizeの段階における料金の最適化にあたる．
-FinOps Foundationは，料金の最適化の手段として，予約による割引に加えて，中断の可能性がある仮想マシン，すなわちスポットインスタンスの利用を挙げている\cite{FinOpsRateOpt}．
-このうちスポットインスタンスは，長期の契約を必要とせずに最も大きな割引を受けられる．
-この価格優位性から，機械学習やバッチ処理に加え，CI/CDにおける自動ビルドやテストのように一時的に計算資源を必要とするワークロードにも利用されている\cite{Ramesh2025}．
+\subsubsection{スポットインスタンス}
+スポットインスタンスは，クラウドプロバイダが保有する余剰の計算資源を低価格で提供する購入モデルであり，期間の契約なしに最大約90\%の割引を受けられる\cite{AWSSpot}．
+スポットインスタンスの価格は，需要と供給の長期的な傾向に応じて緩やかに変動する\cite{AWSSpotPricing}．
+長期の契約なしに最も大きな割引を受けられることから，スポットインスタンスは，機械学習やバッチ処理に加え，CI/CDにおける自動ビルドやテストのように一時的に計算資源を必要とするワークロードにも利用されている\cite{Ramesh2025}．
 
-一方で，スポットインスタンスは余剰容量に基づいて提供されるため，需要の増加や利用可能な容量の減少が生じると，プロバイダは稼働中のインスタンスを利用者の都合とは無関係に回収する．
+一方で，スポットインスタンスは余剰の計算資源を用いて提供されるため，需要の増加などにより余剰が減ると，プロバイダは稼働中のインスタンスを利用者の都合とは無関係に回収する．
 本論文では，プロバイダによるインスタンスの回収を\textbf{中断}と呼ぶ．
-AWSでは中断の約2分前に，中断の警告が利用者に通知される\cite{AWSInterruptNotice}．
-ただしこの通知はベストエフォートで提供されるものであり，また2分間で可能な対処は限られる．
-すなわちスポットインスタンスは，低価格と引き換えに，いつ中断されるか分からないという不確実性を利用者が引き受ける仕組みである．
-このため，Optimizeの段階でスポットインスタンスを選んで料金を下げても，中断による再実行が増えれば，その効果は損なわれる．
+AWSでは中断の約2分前に中断の警告が利用者に通知されるが，通知はベストエフォートで提供されるものであり，2分間で可能な対処も限られる\cite{AWSInterruptNotice}．
+すなわちスポットインスタンスは，低価格と引き換えに，いつ中断されるか分からないという不確実性を利用者が引き受ける購入モデルである．
+したがって，Optimizeの段階でスポットインスタンスを選んで料金を下げても，中断による再実行が増えれば，料金を下げた効果は損なわれる．
 
 \subsection{スポットインスタンスの中断がもたらす課題}
 \label{subsec:problem}

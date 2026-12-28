@@ -3,45 +3,45 @@ Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: main.aux
 The style file: junsrt.bst
 Database file #1: reference.bib
-You've used 23 entries,
+You've used 19 entries,
             2270 wiz_defined-function locations,
-            679 strings with 8219 characters,
-and the built_in function-call counts, 7101 in all, are:
-= -- 570
-> -- 182
-< -- 24
-+ -- 76
-- -- 53
-* -- 269
-:= -- 826
-add.period$ -- 78
-call.type$ -- 23
-change.case$ -- 23
+            650 strings with 7655 characters,
+and the built_in function-call counts, 5718 in all, are:
+= -- 450
+> -- 157
+< -- 15
++ -- 65
+- -- 46
+* -- 198
+:= -- 673
+add.period$ -- 65
+call.type$ -- 19
+change.case$ -- 19
 chr.to.int$ -- 0
-cite$ -- 23
-duplicate$ -- 467
-empty$ -- 732
-format.name$ -- 106
-if$ -- 1788
+cite$ -- 19
+duplicate$ -- 378
+empty$ -- 597
+format.name$ -- 92
+if$ -- 1442
 int.to.chr$ -- 0
-int.to.str$ -- 23
-missing$ -- 15
-newline$ -- 127
-num.names$ -- 23
-pop$ -- 192
+int.to.str$ -- 19
+missing$ -- 12
+newline$ -- 106
+num.names$ -- 19
+pop$ -- 169
 preamble$ -- 1
 purify$ -- 0
 quote$ -- 0
-skip$ -- 397
+skip$ -- 318
 stack$ -- 0
-substring$ -- 324
-swap$ -- 161
-text.length$ -- 24
+substring$ -- 228
+swap$ -- 124
+text.length$ -- 15
 text.prefix$ -- 0
 top$ -- 0
 type$ -- 0
 warning$ -- 0
-while$ -- 56
-width$ -- 25
-write$ -- 257
-is.kanji.str$ -- 236
+while$ -- 43
+width$ -- 21
+write$ -- 214
+is.kanji.str$ -- 194

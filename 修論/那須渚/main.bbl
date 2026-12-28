@@ -26,17 +26,27 @@ D.~Feitosa, M.-T. Penca, M.~Berardi, R.-D. Boza, and V.~Andrikopoulos.
 \newblock Creative Commons Attribution 4.0 International
   License（参照 2026-12-28）.
 
+\bibitem{FinOpsPoster}
+{FinOps Foundation}.
+\newblock {FinOps Framework} 2025（日本語版）.
+\newblock
+  \url{https://www.finops.org/wp-content/uploads/2025/08/Japanese-FinOps-Framework-2025-v02.pdf},
+  2025.
+\newblock Creative Commons Attribution 4.0 International
+  License（参照 2026-12-28）.
+
 \bibitem{Nawrocki2024}
 P.~Nawrocki and M.~Smendowski.
 \newblock {FinOps}-driven optimization of cloud resource usage for
   high-performance computing using machine learning.
 \newblock {\em Journal of Computational Science}, Vol.~79, p. 102292, 2024.
 
-\bibitem{AWSSpot}
-{Amazon Web Services}.
-\newblock Amazon {EC2} spot instances.
-\newblock \url{https://aws.amazon.com/ec2/spot/}.
-\newblock （参照 2026-10-23）.
+\bibitem{FinOpsRateOpt}
+{FinOps Foundation}.
+\newblock {FinOps Framework}: Rate optimization.
+\newblock
+  \url{https://www.finops.org/framework/capabilities/rate-optimization/}, 2025.
+\newblock （参照 2026-12-28）.
 
 \bibitem{AWSRI}
 {Amazon Web Services}.
@@ -44,18 +54,17 @@ P.~Nawrocki and M.~Smendowski.
 \newblock \url{https://aws.amazon.com/ec2/pricing/reserved-instances/}.
 \newblock （参照 2026-12-28）.
 
+\bibitem{AWSSpot}
+{Amazon Web Services}.
+\newblock Amazon {EC2} spot instances.
+\newblock \url{https://aws.amazon.com/ec2/spot/}.
+\newblock （参照 2026-10-23）.
+
 \bibitem{AWSSpotPricing}
 {Amazon Web Services}.
 \newblock View spot instance pricing history, amazon {EC2} user guide.
 \newblock
   \url{https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances-history.html}.
-\newblock （参照 2026-12-28）.
-
-\bibitem{FinOpsRateOpt}
-{FinOps Foundation}.
-\newblock {FinOps Framework}: Rate optimization.
-\newblock
-  \url{https://www.finops.org/framework/capabilities/rate-optimization/}, 2025.
 \newblock （参照 2026-12-28）.
 
 \bibitem{Ramesh2025}
@@ -84,6 +93,12 @@ L.~Lin, L.~Pan, and S.~Liu.
   \url{https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-placement-score.html}.
 \newblock （参照 2026-10-23）.
 
+\bibitem{Lee2022SpotLake}
+S.~Lee, J.~Hwang, and K.~Lee.
+\newblock {SpotLake}: Diverse spot instance dataset archive service.
+\newblock In {\em Proc. 2022 IEEE International Symposium on Workload
+  Characterization (IISWC)}, pp. 242--255, 2022.
+
 \bibitem{Katayama2022}
 D.~Katayama, K.~Kasai, and T.~Koita.
 \newblock Migration destination selection algorithm for spot instances using
@@ -105,48 +120,11 @@ K.~Kim and K.~Lee.
 \newblock In {\em Proc. ACM Web Conference 2024 (WWW '24)}, pp. 2998--3009,
   2024.
 
-\bibitem{Lee2022SpotLake}
-S.~Lee, J.~Hwang, and K.~Lee.
-\newblock {SpotLake}: Diverse spot instance dataset archive service.
-\newblock In {\em Proc. 2022 IEEE International Symposium on Workload
-  Characterization (IISWC)}, pp. 242--255, 2022.
-
 \bibitem{Pham2018}
 T.-P. Pham, S.~Ristov, and T.~Fahringer.
 \newblock Performance and behavior characterization of {Amazon EC2} spot
   instances.
 \newblock In {\em Proc. 2018 IEEE 11th International Conference on Cloud
   Computing (CLOUD)}, pp. 73--81, 2018.
-
-\bibitem{Mantel1959}
-N.~Mantel and W.~Haenszel.
-\newblock Statistical aspects of the analysis of data from retrospective
-  studies of disease.
-\newblock {\em Journal of the National Cancer Institute}, Vol.~22, No.~4, pp.
-  719--748, 1959.
-
-\bibitem{terraform}
-{HashiCorp}.
-\newblock Terraform.
-\newblock \url{https://developer.hashicorp.com/terraform}.
-\newblock （参照 2026-12-28）.
-
-\bibitem{AWSInstanceTypes}
-{Amazon Web Services}.
-\newblock Amazon {EC2} instance types, amazon {EC2} user guide.
-\newblock
-  \url{https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html}.
-\newblock （参照 2026-10-23）.
-
-\bibitem{Wilson1927}
-E.~B. Wilson.
-\newblock Probable inference, the law of succession, and statistical inference.
-\newblock {\em Journal of the American Statistical Association}, Vol.~22, No.
-  158, pp. 209--212, 1927.
-
-\bibitem{Brown2001}
-L.~D. Brown, T.~T. Cai, and A.~DasGupta.
-\newblock Interval estimation for a binomial proportion.
-\newblock {\em Statistical Science}, Vol.~16, No.~2, pp. 101--133, 2001.
 
 \end{thebibliography}
