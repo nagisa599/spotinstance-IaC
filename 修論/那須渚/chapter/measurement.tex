@@ -71,7 +71,7 @@ EventBridgeのスケジュールにより，起動用のLambda関数を毎時0�
 インスタンスの状態遷移イベントをLambda関数で受け取り，起動時刻，running状態への遷移時刻，配置されたアベイラビリティゾーンを記録する．
 起動リクエストからrunning状態となるまでの時間を，起動オーバーヘッドとして用いる．
 また，インスタンスが終了した時点で稼働時間が記録されていない場合は，起動時刻と終了時刻から補完する．
-これらの記録はすべてDynamoDBに集約し，分析時にリージョンごとのテーブルを結合して用いる．
+記録はすべてDynamoDBに集約し，分析時にリージョンごとのテーブルを結合して用いる．
 
 \subsection{実験設定}
 \label{subsec:setting}
@@ -88,7 +88,8 @@ EventBridgeのスケジュールにより，起動用のLambda関数を毎時0�
   \end{tabular}
 \end{table}
 
-対象のインスタンスタイプは，リソース特性の異なるc6a.large，g4dn.xlarge，t3.microの3種類とした\cite{Pham2018,AWSInstanceTypes}（表\ref{tab:specs}）．
+対象のインスタンスタイプは，リソース特性の異なるc6a.large，g4dn.xlarge，t3.microの3種類とした\cite{Pham2018,AWSInstanceTypes}．
+表\ref{tab:specs}に各インスタンスタイプの分類と価格を示す．
 計算最適化，GPU搭載，バースト可能という異なる系統を選ぶことで，インスタンスタイプによる継続性の違いを観測できるようにした．
 対象リージョンは，N.~Virginia（us-east-1），Ireland（eu-west-1），Tokyo（ap-northeast-1），Singapore（ap-southeast-1）の4つである．
 北米，欧州，アジアにまたがるリージョンを選ぶことで，各地域の需要の時間変動が継続性に与える影響を観測できるようにした．

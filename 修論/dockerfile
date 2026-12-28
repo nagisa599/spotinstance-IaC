@@ -1,0 +1,2 @@
+FROM paperist/texlive-ja:latest
+RUN tlmgr update --self && tlmgr install bbding multibib

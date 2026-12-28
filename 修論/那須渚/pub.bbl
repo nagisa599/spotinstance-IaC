@@ -1,0 +1,24 @@
+\begin{thebibliography}{1}
+
+\bibitem{nasu2026csce}
+Nagisa Nasu, Atsuya Kanno, Akihito Kohiga, and Takahiro Koita.
+\newblock A time-of-day-aware empirical study of {AWS} spot instance
+  reliability for short-running workloads.
+\newblock In {\em Proc. 2026 World Congress in Computer Science, Computer
+  Engineering, and Applied Computing (CSCE 2026)}, 2026.
+
+\bibitem{nasu2026comsys}
+那須渚, 神野敦哉, 田口開智, 小比賀亮仁, 小板隆浩.
+\newblock
+  スポットインスタンスにおける実測に基づく実行条件決定モデルの構築.
+\newblock 情報処理学会研究報告, 2026.
+\newblock TODO: 研究会名・巻号・ページ.
+
+\bibitem{nasu_society}
+那須渚, 小川光貴, 笠井菊平, 小板隆浩.
+\newblock
+  インスタンスタイプの{CPU}・{GPU}使用率による性能とコスト評価.
+\newblock  電子情報通信学会ソサイエティ大会, 2025.
+\newblock TODO: 番号・著者・年.
+
+\end{thebibliography}
