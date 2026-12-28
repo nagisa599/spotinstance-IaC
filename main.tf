@@ -53,7 +53,7 @@ module "virginia" {
   project_name    = "spot-exp-2025-virginia"
   region          = "us-east-1"
   instance_types  = var.instance_types
-  ddb_table_name  = "spot-exp-results-virginia"
+  ddb_table_name  = "spot-exp-results-virginia-v2"
   lambda_zip_path = data.archive_file.start_zip.output_path
   lambda_zip_hash = data.archive_file.start_zip.output_base64sha256
   excluded_azs    = ["us-east-1a"]
@@ -65,7 +65,7 @@ module "tokyo" {
   project_name    = "spot-exp-2025-tokyo"
   region          = "ap-northeast-1"
   instance_types  = var.instance_types
-  ddb_table_name  = "spot-exp-results-tokyo"
+  ddb_table_name  = "spot-exp-results-tokyo-v2"
   lambda_zip_path = data.archive_file.start_zip.output_path
   lambda_zip_hash = data.archive_file.start_zip.output_base64sha256
   excluded_azs    = ["ap-northeast-1a", "ap-northeast-1d"]
@@ -77,7 +77,7 @@ module "ireland" {
   project_name    = "spot-exp-2025-ireland"
   region          = "eu-west-1"
   instance_types  = var.instance_types
-  ddb_table_name  = "spot-exp-results-ireland"
+  ddb_table_name  = "spot-exp-results-ireland-v2"
   lambda_zip_path = data.archive_file.start_zip.output_path
   lambda_zip_hash = data.archive_file.start_zip.output_base64sha256
 }
@@ -88,7 +88,7 @@ module "singapore" {
   project_name    = "spot-exp-2025-singapore"
   region          = "ap-southeast-1"
   instance_types  = var.instance_types
-  ddb_table_name  = "spot-exp-results-singapore"
+  ddb_table_name  = "spot-exp-results-singapore-v2"
   lambda_zip_path = data.archive_file.start_zip.output_path
   lambda_zip_hash = data.archive_file.start_zip.output_base64sha256
 }
@@ -140,7 +140,10 @@ resource "aws_iam_policy" "fis_operator" {
   })
 }
 
-resource "aws_iam_user_policy_attachment" "attach_fis_operator" {
-  user       = "nagisa_nasu"
-  policy_arn = aws_iam_policy.fis_operator.arn
-}
+# nislab アカウントは SSO（AdministratorAccess ロール）ログインで IAM ユーザー
+# "nagisa_nasu" が存在しないためアタッチしない（SSO ロールで FIS 操作は可能）
+# resource "aws_iam_user_policy_attachment" "attach_fis_operator" {
+#   user       = "nagisa_nasu"
+#   policy_arn = aws_iam_policy.fis_operator.arn
+# }
+

@@ -1,0 +1,233 @@
+\section*{付録A 測定フレームワークの実装}
+\addcontentsline{toc}{section}{付録A 測定フレームワークの実装}
+\label{app:framework}
+
+% 白黒・シンプル設定
+\lstset{
+    basicstyle=\ttfamily\footnotesize, % フォントとサイズ
+    frame=single,             % 枠線
+    numbers=left,             % 行番号の位置
+    numberstyle=\tiny,        % 行番号のスタイル
+    stepnumber=1,             % 行番号の増分
+    breaklines=true,          % 自動折り返し
+    showstringspaces=false,   % 文字列中のスペースを表示しない
+    tabsize=4,                % タブサイズ
+    captionpos=t,             % キャプション位置
+    keepspaces=true           % インデント崩れを防ぐ
+}
+
+\ref{subsec:framework}節で述べた測定フレームワークの実装の要点を示す．
+本フレームワークは，リージョンごとに同一の構成をTerraformのモジュールとして定義し，4リージョンに展開した．
+各リージョンの構成要素を表\ref{tab:components}に示す．
+インスタンスのOSイメージには，各リージョンのAmazon Linux 2023（x86\_64）の最新版を用いた．
+
+\begin{table}[htbp]
+  \centering
+  \caption{各リージョンに構築した構成要素}
+  \label{tab:components}
+  \begin{tabular}{lp{0.55\linewidth}} \hline
+    構成要素 & 役割 \\ \hline
+    EventBridge（スケジュール） & 毎時0分（UTC）に起動用のLambda関数を実行する \\
+    Lambda（起動用） & 各インスタンスタイプのスポットインスタンスを1台ずつ要求し，リクエストの記録をDynamoDBに書き込む \\
+    EventBridge（状態遷移） & インスタンスのrunning，terminated状態への遷移を状態記録用のLambda関数に通知する \\
+    Lambda（状態記録用） & 起動時刻，running状態への遷移時刻，起動オーバーヘッド，稼働時間を記録する \\
+    EventBridge（中断警告） & スポットインスタンスの中断警告を中断記録用のLambda関数に通知する \\
+    Lambda（中断記録用） & 中断の有無と中断までの稼働時間を記録する \\
+    DynamoDB & 起動リクエストごとの記録を保持する．インスタンスIDによる検索のための索引を持つ \\ \hline
+  \end{tabular}
+\end{table}
+
+\subsection*{A.1 イベントの定義}
+起動のスケジュールと，状態遷移および中断警告のイベントを受け取るルールの定義を示す（Terraform，抜粋）．
+
+\begin{lstlisting}[caption=EventBridgeのルールの定義（抜粋）, label=code:eventbridge]
+# 毎時0分（UTC）に起動用の関数を実行する
+resource "aws_cloudwatch_event_rule" "hourly" {
+  name                = "${var.project_name}-hourly"
+  schedule_expression = "cron(0 * * * ? *)"
+}
+
+# インスタンスの状態遷移（running, terminated）
+resource "aws_cloudwatch_event_rule" "ec2_state" {
+  name = "${var.project_name}-ec2-state"
+  event_pattern = jsonencode({
+    "source"      = ["aws.ec2"]
+    "detail-type" = ["EC2 Instance State-change Notification"]
+    "detail"      = { "state" = ["running", "terminated"] }
+  })
+}
+
+# スポットインスタンスの中断警告
+resource "aws_cloudwatch_event_rule" "spot_interrupt" {
+  name = "${var.project_name}-spot-interruption"
+  event_pattern = jsonencode({
+    "source"      = ["aws.ec2"]
+    "detail-type" = ["EC2 Spot Instance Interruption Warning"]
+  })
+}
+\end{lstlisting}
+
+\subsection*{A.2 起動とアベイラビリティゾーンの再試行}
+起動用のLambda関数のうち，アベイラビリティゾーンを無作為な順序で試し，ゾーン単位のエラーの場合に別のゾーンで再試行する部分を示す（Python，抜粋）．
+SDKによる自動再試行は無効にし，容量不足のエラーを受け取ったら直ちに別のゾーンを試すようにした．
+
+\begin{lstlisting}[language=Python, caption=起動とゾーンの再試行（抜粋）, label=code:launch]
+RETRYABLE_ERROR_CODES = ("Unsupported", "InsufficientInstanceCapacity",
+                         "InsufficientCapacity")
+
+subnets_shuffled = random.sample(SUBNET_IDS, len(SUBNET_IDS))
+for subnet_id in subnets_shuffled:
+    subnet = ec2.describe_subnets(SubnetIds=[subnet_id])["Subnets"][0]
+    az = subnet["AvailabilityZone"]
+    spot_price = _latest_spot_price(instance_type, az)
+    sps_score = _spot_placement_score(instance_type, region, az)
+    try:
+        resp = ec2.run_instances(
+            InstanceType=instance_type, MinCount=1, MaxCount=1,
+            InstanceMarketOptions={"MarketType": "spot"},  # 最大価格は指定しない
+            UserData=user_data_b64,
+            InstanceInitiatedShutdownBehavior="terminate",
+            ...)
+        launched = True
+        break
+    except ClientError as e:
+        if e.response["Error"]["Code"] in RETRYABLE_ERROR_CODES:
+            retry_count += 1
+            continue  # 別のゾーンで再試行
+        break         # それ以外のエラーは起動失敗として記録
+\end{lstlisting}
+
+\subsection*{A.3 インスタンス内部での観測}
+起動時に渡すスクリプトのうち，中断通知の監視と観測期間の終了を行う部分を示す（シェルスクリプト，抜粋）．
+5秒ごとにインスタンスメタデータを確認し，中断通知を検知したらDynamoDBの記録を更新する．
+3,600秒の観測期間が終わると稼働時間を記録して停止し，インスタンスは終了する．
+
+\begin{lstlisting}[language=bash, caption=中断通知の監視と観測期間の終了（抜粋）, label=code:userdata]
+( while true; do
+  if curl -fs http://169.254.169.254/latest/meta-data/spot/instance-action >/dev/null; then
+    aws dynamodb update-item --table-name "$TABLE" \
+      --key "{\"run_id\":{\"S\":\"$RUN_ID\"}}" \
+      --update-expression "SET interrupted = :t" \
+      --expression-attribute-values "{\":t\":{\"BOOL\":true}}"
+    break
+  fi
+  sleep 5
+done ) &
+
+sleep 3600          # 観測期間（60分）
+# 稼働時間 uptime_s を記録したのち停止する
+/sbin/shutdown -h now
+\end{lstlisting}
+
+\subsection*{A.4 記録する項目}
+DynamoDBに記録する主な項目を表\ref{tab:ddb}に示す．
+
+\begin{table}[htbp]
+  \centering
+  \caption{DynamoDBに記録する主な項目}
+  \label{tab:ddb}
+  \begin{tabular}{ll} \hline
+    項目 & 内容 \\ \hline
+    run\_id & 起動リクエストの識別子 \\
+    region，az & リージョン，アベイラビリティゾーン \\
+    instance\_type & インスタンスタイプ \\
+    timestamp & 起動リクエストの時刻（UTC） \\
+    success，launch\_failed & 起動の成否 \\
+    retry\_count & ゾーンの再試行回数 \\
+    spot\_price & リクエスト時のスポット価格 \\
+    sps\_score & リクエスト時のSPS（10月の測定のみ） \\
+    launch\_time，running\_at，startup\_s & 起動時刻，running状態への遷移時刻，起動オーバーヘッド \\
+    interrupted，uptime\_s & 中断の有無，稼働時間 \\ \hline
+  \end{tabular}
+\end{table}
+
+\customNewpage
+
+\section*{付録B 48条件の測定結果}
+\addcontentsline{toc}{section}{付録B 48条件の測定結果}
+\label{app:table48}
+
+48条件それぞれの$d=60$分における測定結果を表\ref{tab:all48a}および表\ref{tab:all48b}に示す．
+$k/n$は60分間中断されなかった数と起動成功数，信頼区間はWilsonの95\%信頼区間，$L$は式（\ref{eq:loss}）の損失時間である．
+中断が3件未満の条件では，$\bar{u}$に全条件をまとめた値（26.65分）を用いた．
+\TODO{修論で測定を延長した場合は，表を再生成する}
+
+\begin{table}[htbp]
+  \centering
+  \caption{条件ごとの測定結果（N.~Virginia，Ireland，$d=60$分）}
+  \label{tab:all48a}
+  \small
+  \begin{tabular}{lllrccr} \hline
+    リージョン & タイプ & 時間帯 & $k/n$ & $\Fcomp(60)$ & 95\%信頼区間 & $L$［分］ \\ \hline
+    N.~Virginia & c6a.large & Night & 87/90 & 0.97 & 0.91--0.99 & 1.24 \\
+     &  & Morning & 64/82 & 0.78 & 0.68--0.86 & 6.60 \\
+     &  & Afternoon & 66/81 & 0.81 & 0.72--0.88 & 5.01 \\
+     &  & Evening & 82/90 & 0.91 & 0.83--0.95 & 3.14 \\
+    \cline{2-7}
+     & g4dn.xlarge & Night & 66/73 & 0.90 & 0.82--0.95 & 2.08 \\
+     &  & Morning & 61/67 & 0.91 & 0.82--0.96 & 3.52 \\
+     &  & Afternoon & 45/52 & 0.87 & 0.75--0.93 & 3.40 \\
+     &  & Evening & 61/67 & 0.91 & 0.82--0.96 & 2.32 \\
+    \cline{2-7}
+     & t3.micro & Night & 89/90 & 0.99 & 0.94--1.00 & 0.30 \\
+     &  & Morning & 88/90 & 0.98 & 0.92--0.99 & 0.61 \\
+     &  & Afternoon & 86/90 & 0.96 & 0.89--0.98 & 1.64 \\
+     &  & Evening & 90/90 & 1.00 & 0.96--1.00 & 0.00 \\
+    \hline
+    Ireland & c6a.large & Night & 90/90 & 1.00 & 0.96--1.00 & 0.00 \\
+     &  & Morning & 68/88 & 0.77 & 0.67--0.85 & 8.17 \\
+     &  & Afternoon & 80/90 & 0.89 & 0.81--0.94 & 3.43 \\
+     &  & Evening & 89/90 & 0.99 & 0.94--1.00 & 0.30 \\
+    \cline{2-7}
+     & g4dn.xlarge & Night & 86/90 & 0.96 & 0.89--0.98 & 1.28 \\
+     &  & Morning & 82/88 & 0.93 & 0.86--0.97 & 2.06 \\
+     &  & Afternoon & 82/90 & 0.91 & 0.83--0.95 & 2.53 \\
+     &  & Evening & 89/90 & 0.99 & 0.94--1.00 & 0.30 \\
+    \cline{2-7}
+     & t3.micro & Night & 89/90 & 0.99 & 0.94--1.00 & 0.30 \\
+     &  & Morning & 89/90 & 0.99 & 0.94--1.00 & 0.30 \\
+     &  & Afternoon & 88/90 & 0.98 & 0.92--0.99 & 0.61 \\
+     &  & Evening & 90/90 & 1.00 & 0.96--1.00 & 0.00 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{条件ごとの測定結果（Tokyo，Singapore，$d=60$分）}
+  \label{tab:all48b}
+  \small
+  \begin{tabular}{lllrccr} \hline
+    リージョン & タイプ & 時間帯 & $k/n$ & $\Fcomp(60)$ & 95\%信頼区間 & $L$［分］ \\ \hline
+    Tokyo & c6a.large & Night & 90/90 & 1.00 & 0.96--1.00 & 0.00 \\
+     &  & Morning & 81/90 & 0.90 & 0.82--0.95 & 1.92 \\
+     &  & Afternoon & 83/88 & 0.94 & 0.87--0.98 & 2.05 \\
+     &  & Evening & 89/90 & 0.99 & 0.94--1.00 & 0.30 \\
+    \cline{2-7}
+     & g4dn.xlarge & Night & 90/90 & 1.00 & 0.96--1.00 & 0.00 \\
+     &  & Morning & 58/68 & 0.85 & 0.75--0.92 & 5.04 \\
+     &  & Afternoon & 35/35 & 1.00 & 0.90--1.00 & 0.00 \\
+     &  & Evening & 69/73 & 0.95 & 0.87--0.98 & 1.22 \\
+    \cline{2-7}
+     & t3.micro & Night & 90/90 & 1.00 & 0.96--1.00 & 0.00 \\
+     &  & Morning & 89/90 & 0.99 & 0.94--1.00 & 0.30 \\
+     &  & Afternoon & 90/90 & 1.00 & 0.96--1.00 & 0.00 \\
+     &  & Evening & 90/90 & 1.00 & 0.96--1.00 & 0.00 \\
+    \hline
+    Singapore & c6a.large & Night & 90/90 & 1.00 & 0.96--1.00 & 0.00 \\
+     &  & Morning & 88/90 & 0.98 & 0.92--0.99 & 0.61 \\
+     &  & Afternoon & 85/90 & 0.94 & 0.88--0.98 & 1.95 \\
+     &  & Evening & 88/90 & 0.98 & 0.92--0.99 & 0.61 \\
+    \cline{2-7}
+     & g4dn.xlarge & Night & 81/89 & 0.91 & 0.83--0.95 & 2.40 \\
+     &  & Morning & 72/86 & 0.84 & 0.75--0.90 & 5.67 \\
+     &  & Afternoon & 46/63 & 0.73 & 0.61--0.82 & 8.45 \\
+     &  & Evening & 67/84 & 0.80 & 0.70--0.87 & 7.10 \\
+    \cline{2-7}
+     & t3.micro & Night & 90/90 & 1.00 & 0.96--1.00 & 0.00 \\
+     &  & Morning & 88/90 & 0.98 & 0.92--0.99 & 0.61 \\
+     &  & Afternoon & 89/90 & 0.99 & 0.94--1.00 & 0.30 \\
+     &  & Evening & 88/90 & 0.98 & 0.92--0.99 & 0.61 \\
+    \hline
+  \end{tabular}
+\end{table}

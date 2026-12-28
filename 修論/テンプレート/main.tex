@@ -1,0 +1,84 @@
+\documentclass[11pt, a4paper, titlepage, dvipdfmx, uplatex]{jsarticle}
+
+\usepackage{script} % スタイルシート(script.sty)の呼び出し
+\usepackage{listings}
+\usepackage{jvlisting} % 日本語のソースコードを表示する場合に必須
+\usepackage{float}
+
+% === ここに追加 ===
+\setlength{\fboxrule}{1.0pt} % 枠線を太くする（デフォルト0.4pt -> 1.5pt）
+\setlength{\fboxsep}{0pt}    % 画像と枠線の隙間をなくす
+% =================
+
+%\dtTitle{日本語題目}{英語題目}
+\dtTitle{クラウドソーシングにおけるピアレビューの\\ 割り当て構造と学習効果の検証}{An Investigation into Peer Review Assignment Structures and\\ Learning Effects in Crowdsourcing} 
+
+% \dtAuthor{氏名}{学籍番号4桁 ※0で埋める}{入学年}
+\dtAuthor{谷津 帆乃果}{0170}{2024}
+% 提出日
+\date{2026年1月21日}
+
+% 研究業績リストの定義
+\newcites{pub}{研究業績}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{chapter/abstract}
+\end{abstract}
+\newpage
+
+\setcounter{tocdepth}{2} % 目次出力の深さ指定
+\tableofcontents % 目次出力
+\thispagestyle{empty}
+\newpage
+\setcounter{page}{1}
+
+\section{はじめに}
+\input{chapter/introduction}
+\customNewpage
+
+\section{関連研究}
+\input{chapter/related_research}
+\customNewpage
+
+\section{提案手法}
+\input{chapter/proposed_method}
+\customNewpage
+
+\section{評価実験}
+\input{chapter/experiment}
+\customNewpage
+
+\section{結果と考察}
+\input{chapter/results_discussion}
+\customNewpage
+
+\section{まとめ}
+\input{chapter/conclusion}
+\customNewpage
+
+\section*{謝辞}
+\addcontentsline{toc}{section}{謝辞}
+\input{chapter/acknowledgments}
+\customNewpage
+
+% 参考文献
+\addcontentsline{toc}{section}{\bibname}
+\bibliographystyle{junsrt}
+\bibliography{reference}
+\newpage
+
+\appendix
+\addtocontents{toc}{\protect\setlength{\cftsecnumwidth}{4zw}}
+\input{chapter/appendix}
+\newpage
+
+% 研究業績
+\addcontentsline{toc}{section}{研究業績}
+\bibliographystylepub{junsrt}
+\nocitepub{*}
+\bibliographypub{achievements}
+
+\end{document}

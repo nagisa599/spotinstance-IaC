@@ -1,0 +1,109 @@
+\documentclass[11pt, a4paper, titlepage, dvipdfmx, uplatex]{jsarticle}
+
+\usepackage{script} % スタイルシート(script.sty)の呼び出し
+\usepackage{listings}
+\usepackage{jvlisting} % 日本語のソースコードを表示する場合に必須
+\usepackage{float}
+
+\setlength{\fboxrule}{1.0pt}
+\setlength{\fboxsep}{0pt}
+
+% === 本論文で使う記号 ===
+\newcommand{\Fcomp}{F_{\mathrm{comp}}}
+\newcommand{\Rlaunch}{R_{\mathrm{launch}}}
+\newcommand{\Rint}{R_{\mathrm{int}}}
+\newcommand{\Nreq}{N_{\mathrm{req}}}
+\newcommand{\Nsucc}{N_{\mathrm{succ}}}
+\newcommand{\Nint}{N_{\mathrm{int}}}
+% 未確定・要確認の箇所に印を付ける（提出前にすべて消す）
+\newcommand{\TODO}[1]{\textbf{【TODO: #1】}}
+
+%\dtTitle{日本語題目}{英語題目}
+\dtTitle{スポットインスタンスにおける再実行による\\損失時間を最小化する実行条件決定モデルの構築}{Construction of an Execution Condition Decision Model\\ for Minimizing Re-execution Loss Time on Spot Instances}
+
+% \dtAuthor{氏名}{学籍番号4桁 ※0で埋める}{入学年}
+% TODO: 学籍番号と入学年を確認する
+\dtAuthor{那須 渚}{0144}{2025}
+% 提出日 TODO: 確定したら書き換える
+\date{2027年1月\phantom{00}日}
+
+% 研究業績リストの定義
+\newcites{pub}{研究業績}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{chapter/abstract}
+\end{abstract}
+\newpage
+
+\setcounter{tocdepth}{2} % 目次出力の深さ指定
+\tableofcontents % 目次出力
+\thispagestyle{empty}
+\newpage
+\setcounter{page}{1}
+
+\section{はじめに}
+\input{chapter/introduction}
+\customNewpage
+
+\section{関連研究}
+\input{chapter/related_research}
+\customNewpage
+
+\section{研究目的}
+\input{chapter/purpose}
+\customNewpage
+
+\section{予備実験：SPSと起動後の継続性}
+\input{chapter/preliminary}
+\customNewpage
+
+\section{期限条件付き完了可能性の測定}
+\input{chapter/measurement}
+\customNewpage
+
+\section{測定結果}
+\input{chapter/results}
+\customNewpage
+
+\section{実行条件決定モデル}
+\input{chapter/model}
+\customNewpage
+
+\section{評価}
+\input{chapter/evaluation}
+\customNewpage
+
+\section{考察}
+\input{chapter/discussion}
+\customNewpage
+
+\section{まとめと今後の展望}
+\input{chapter/conclusion}
+\customNewpage
+
+\section*{謝辞}
+\addcontentsline{toc}{section}{謝辞}
+\input{chapter/acknowledgments}
+\customNewpage
+
+% 参考文献
+\addcontentsline{toc}{section}{\bibname}
+\bibliographystyle{junsrt}
+\bibliography{reference}
+\newpage
+
+\appendix
+\addtocontents{toc}{\protect\setlength{\cftsecnumwidth}{4zw}}
+\input{chapter/appendix}
+\newpage
+
+% 研究業績
+\addcontentsline{toc}{section}{研究業績}
+\bibliographystylepub{junsrt}
+\nocitepub{*}
+\bibliographypub{achievements}
+
+\end{document}

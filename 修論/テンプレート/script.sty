@@ -1,0 +1,58 @@
+% ==================
+% import package
+% ==================
+\usepackage[a4paper,top=2cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+\usepackage[dvipdfmx]{graphicx}
+\usepackage[dvipdfmx]{color}
+\usepackage{comment}
+\usepackage{url}
+\usepackage{amsmath}
+
+\usepackage{bbding}
+\usepackage{pifont}
+\usepackage{wasysym}
+\usepackage{amssymb}
+
+\usepackage{booktabs}
+\usepackage{afterpage}
+\usepackage[resetlabels]{multibib}
+\usepackage{tocloft}
+
+% ==================
+% define command
+% ==================
+
+% すべてのセクションレベルで点線を使用するよう設定
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsubsecleader}{\cftdotfill{\cftdotsep}}
+
+% アブストを英語へ変換
+\renewcommand{\abstractname}{Abstract}
+
+% タイトル
+\newcommand{\dtTitle}[2]{\title{
+    修士論文
+    \vskip\baselineskip
+    #1
+    \\ #2
+    }
+}
+
+% 著者
+\newcommand{\dtAuthor}[3]{\author{
+    同志社大学大学院 理工学研究科 情報工学専攻 \\
+    #3年度 #2番
+    \\#1
+    \and
+    指導教員 \\
+    理工学研究科 情報工学専攻 \\
+    ネットワーク情報システム研究室 \\
+    小板 隆浩 教授
+}}
+
+% 改ページ
+\newcommand{\customNewpage}{
+    \afterpage{\clearpage}
+    \newpage
+}
